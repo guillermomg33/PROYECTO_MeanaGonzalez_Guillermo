@@ -371,7 +371,7 @@ public class Main {
         String nifNie = leerNif("Introduzca el NIF / NIE:", texto -> pacienteServicio.comprobarNif(texto, 0));
 
         // Su historial. El nº de historia (0 de momento) lo genera la BD al guardarlo
-        Historial historial = new Historial(0, leerTexto("Introduzca la descripción del historial:"));
+        Historial historial = new Historial(null, leerTexto("Introduzca la descripción del historial:"));
         historial.setListaAlergias(pedirAlergias());
 
         // El ID del paciente también lo genera la BD

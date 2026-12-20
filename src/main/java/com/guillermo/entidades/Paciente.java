@@ -11,7 +11,22 @@ import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "paciente")
 public class Paciente {
+	// Clave primaria autoincremental (AUTO_INCREMENT en la BD)
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	private String nombre;
 	private LocalDate fechaNac;
@@ -22,11 +37,22 @@ public class Paciente {
 
 	// Relación Paciente - Tratamiento (1 - n)
 	// El 'n' lo codificamos con una colección. Usamos Set para evitar duplicados
+	// La clave ajena id_paciente ya la guarda Tratamiento (idpaciente),
+	// así que desde aquí la lista es solo de lectura
+	@OneToMany
+	@JoinColumn(name = "id_paciente", insertable = false, updatable = false)
 	private Set<Tratamiento> listaTratamientos;
 
 	// Relación Paciente - Historial (1 - 1)
 	// Un paciente tiene un único historial
+	// mappedBy: la clave ajena (id_paciente) está en la tabla historial
+	// cascade: al guardar o borrar el paciente, se guarda o borra también su historial
+	@OneToOne(mappedBy = "paciente", cascade = CascadeType.ALL)
 	private Historial historial;
+
+	// Constructor vacío: JPA lo necesita para crear el objeto al leerlo de la BD
+	protected Paciente() {
+	}
 
 	public Paciente(Long id, String nombre, LocalDate fechaNac, String telefono, String email, String direccion, String nifNie, Historial historial) {
 		this.id = id;

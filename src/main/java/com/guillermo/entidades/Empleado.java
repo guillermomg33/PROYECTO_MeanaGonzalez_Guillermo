@@ -7,11 +7,33 @@
 
 package com.guillermo.entidades;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+
+// @Entity: los objetos de esta clase se guardan en la BD, en la tabla indicada en @Table
+// JOINED: cada subclase tiene su propia tabla (secretariado, enfermeria, cirujano),
+// unida a empleado por el id, igual que en el script SQL
+@Entity
+@Table(name = "empleado")
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Empleado {
 	// Es abstracta, tiene que especificarse
 	// Pueden ser Secretariado, Enfermeria o Cirujano,
 	// pero no Empleado como tal
+
+	// Clave primaria autoincremental (AUTO_INCREMENT en la BD)
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+	// El resto de atributos van a columnas con el mismo nombre en snake_case (nifNie -> nif_nie)
+	// Spring Boot hace esa conversión solo, así que no hace falta poner @Column
 	private String nombre;
 	private String apellidos;
 	private String telefono;
@@ -21,7 +43,14 @@ public abstract class Empleado {
 
 	// Relación Empleado - Credenciales (1 - 1)
 	// Se asignan después de crear el empleado, al registrarlo en el sistema
+	// mappedBy: la clave ajena (id_empleado) está en la tabla credenciales
+	// cascade: al guardar o borrar el empleado, se guardan o borran también sus credenciales
+	@OneToOne(mappedBy = "empleado", cascade = CascadeType.ALL)
 	private Credenciales credenciales;
+
+	// Constructor vacío: JPA lo necesita para crear el objeto al leerlo de la BD
+	protected Empleado() {
+	}
 
 	public Empleado(Long id, String nombre, String apellidos, String telefono,
 			String email, String nifNie, String direccion) {
