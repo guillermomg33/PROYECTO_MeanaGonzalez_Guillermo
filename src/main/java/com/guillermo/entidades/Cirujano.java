@@ -19,6 +19,7 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
@@ -35,6 +36,8 @@ public class Cirujano extends Empleado {
 	@CollectionTable(name = "cirujano_especialidad", joinColumns = @JoinColumn(name = "id_cirujano"))
 	@Column(name = "id_especialidad")
 	@Convert(converter = EspecialidadConverter.class)
+	// Ordenadas por su id, como en la tabla especialidad
+	@OrderBy
 	private Set<Especialidad> especialidad;
 
 	// Constructor vacío: JPA lo necesita para crear el objeto al leerlo de la BD

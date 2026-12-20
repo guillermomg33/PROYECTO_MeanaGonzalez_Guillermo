@@ -2,34 +2,43 @@
 * Clase EmpleadoServicio.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.servicio;
 
-import java.sql.Connection;
-import java.sql.SQLException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.guillermo.dao.ConexionBD;
-import com.guillermo.dao.CredencialesDAO;
-import com.guillermo.dao.EmpleadoDAO;
 import com.guillermo.entidades.Cirujano;
 import com.guillermo.entidades.Credenciales;
 import com.guillermo.entidades.Empleado;
 import com.guillermo.entidades.Enfermeria;
 import com.guillermo.entidades.Secretariado;
 import com.guillermo.enums.Perfil;
+import com.guillermo.repositorios.CredencialesRepository;
+import com.guillermo.repositorios.EmpleadoRepository;
 
+@Service
 public class EmpleadoServicio {
 	// Alta de empleados (CU2) y ficha del cirujano (CU6)
-	private final EmpleadoDAO empleadoDAO = new EmpleadoDAO();
-	private final CredencialesDAO credencialesDAO = new CredencialesDAO();
+	// @Service: Spring crea un único EmpleadoServicio y lo inyecta donde se necesite
+	// @Autowired: Spring nos pasa los repositorios ya creados, no hacemos new
+
+	@Autowired
+	private EmpleadoRepository empleadoRepository;
+
+	@Autowired
+	private CredencialesRepository credencialesRepository;
 
 	/**
 	 * Valida los datos y registra al empleado con sus credenciales
 	 * Si algo no es válido lanza IllegalArgumentException con el motivo, y no se guarda nada
+	 * @Transactional: se guarda todo o nada. Si falla cualquier INSERT, Spring hace rollback
 	 */
-	public void registrarEmpleado(Empleado empleado, String usuario, String password) throws SQLException {
+	@Transactional
+	public void registrarEmpleado(Empleado empleado, String usuario, String password) {
 		// La vista ya comprueba cada dato al pedirlo, pero lo volvemos a comprobar todo aquí
 		// El servicio no puede fiarse de quien le llame: es el último filtro antes de la BD
 		Validador.comprobarObligatorio(empleado.getNombre(), "el nombre");
@@ -49,38 +58,30 @@ public class EmpleadoServicio {
 
 		comprobarUsuario(usuario);
 		comprobarPassword(password);
-		empleado.setCredenciales(new Credenciales(usuario, password, perfilDe(empleado)));
 
-		// TRANSACCIÓN: se guarda todo o nada
-		// Con autoCommit a false, nada es definitivo hasta hacer commit()
-		// Si falla cualquier INSERT, rollback() deshace los anteriores
-		Connection conexion = ConexionBD.getConexion();
-		conexion.setAutoCommit(false);
-		try {
-			empleadoDAO.insertar(empleado);
-			conexion.commit();
-		} catch (SQLException e) {
-			conexion.rollback();
-			throw e;
-		} finally {
-			// Dejamos la conexión como estaba para las siguientes consultas
-			conexion.setAutoCommit(true);
-		}
+		// La relación es bidireccional, así que se enlaza en los dos sentidos
+		Credenciales credenciales = new Credenciales(usuario, password, perfilDe(empleado));
+		credenciales.setEmpleado(empleado);
+		empleado.setCredenciales(credenciales);
+
+		// Un save guarda el empleado, la fila de su tipo, sus especialidades y,
+		// por el cascade, también sus credenciales
+		empleadoRepository.save(empleado);
 	}
 
 	/**
 	 * Formato correcto y que no lo tenga ya otro empleado
 	 */
-	public void comprobarNif(String nifNie) throws SQLException {
+	public void comprobarNif(String nifNie) {
 		Validador.comprobarNifNie(nifNie);
-		if (empleadoDAO.existeNif(nifNie)) {
+		if (empleadoRepository.existsByNifNie(nifNie)) {
 			throw new IllegalArgumentException("ya hay un empleado con ese NIF/NIE.");
 		}
 	}
 
-	public void comprobarUsuario(String usuario) throws SQLException {
+	public void comprobarUsuario(String usuario) {
 		comprobarCredencial(usuario, "el usuario");
-		if (credencialesDAO.existeUsuario(usuario)) {
+		if (credencialesRepository.existsById(usuario)) {
 			throw new IllegalArgumentException("el nombre de usuario '" + usuario + "' ya existe.");
 		}
 	}
@@ -92,8 +93,13 @@ public class EmpleadoServicio {
 	/**
 	 * Devuelve la ficha del cirujano con ese usuario, o null si no es cirujano
 	 */
-	public Cirujano verFichaCirujano(String usuario) throws SQLException {
-		return empleadoDAO.buscarCirujanoPorUsuario(usuario);
+	public Cirujano verFichaCirujano(String usuario) {
+		// Las credenciales traen su empleado, ya con su tipo real (Cirujano, Enfermeria...)
+		Credenciales credenciales = credencialesRepository.findById(usuario).orElse(null);
+		if (credenciales != null && credenciales.getEmpleado() instanceof Cirujano cirujano) {
+			return cirujano;
+		}
+		return null;
 	}
 
 	// Usuario y contraseña: sin espacios y como mucho 30 caracteres (lo que cabe en la BD)

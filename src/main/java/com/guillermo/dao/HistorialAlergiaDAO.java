@@ -15,9 +15,14 @@ import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import org.springframework.stereotype.Repository;
+
 import com.guillermo.entidades.Alergia;
 import com.guillermo.entidades.Historial;
 
+// @Repository: Spring crea un único objeto de esta clase y lo inyecta en los servicios
+// No usa la BD sino ficheros, pero sigue siendo la capa de acceso a datos
+@Repository
 public class HistorialAlergiaDAO {
 	// Qué alergias tiene cada historial
 	// No puede ir en la BD, porque nada de las alergias se guarda allí

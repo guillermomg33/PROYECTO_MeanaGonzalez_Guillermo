@@ -2,37 +2,43 @@
 * Clase SesionServicio.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.servicio;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.sql.SQLException;
-import java.util.Properties;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
-import com.guillermo.dao.CredencialesDAO;
+import com.guillermo.entidades.Credenciales;
+import com.guillermo.entidades.Empleado;
 import com.guillermo.entidades.Sesion;
 import com.guillermo.enums.Perfil;
+import com.guillermo.repositorios.CredencialesRepository;
 
+@Service
 public class SesionServicio {
-	// Login, logout y las propiedades
-	private final CredencialesDAO credencialesDAO = new CredencialesDAO();
-	private final Properties propiedades = new Properties();
-	private Sesion sesionActual = new Sesion("", "", Perfil.INVITADO);
+	// Login y logout
+	// Como Spring crea un único SesionServicio, la sesión actual es la misma en toda la aplicación
 
-	public SesionServicio() {
-		cargarPropiedades();
-	}
+	@Autowired
+	private CredencialesRepository credencialesRepository;
+
+	// @Value lee el valor de application.properties
+	@Value("${user-admin}")
+	private String usuarioAdmin;
+
+	@Value("${pass-admin}")
+	private String passwordAdmin;
+
+	private Sesion sesionActual = new Sesion("", "", Perfil.INVITADO);
 
 	/**
 	 * Comprueba el usuario y la contraseña e inicia la sesión
 	 * Devuelve true si son correctos y false si no
 	 */
-	public boolean login(String usuario, String password) throws SQLException {
+	public boolean login(String usuario, String password) {
 		// Un usuario autenticado no puede volver a hacer login sin cerrar antes su sesión
 		if (sesionActual.getPerfil() != Perfil.INVITADO) {
 			throw new IllegalStateException("ya hay una sesión iniciada, ciérrela antes de volver a entrar.");
@@ -42,18 +48,20 @@ public class SesionServicio {
 		}
 
 		// Primero el Admin, cuyas credenciales están en application.properties
-		if (usuario.equals(propiedades.getProperty("user-admin"))
-				&& password.equals(propiedades.getProperty("pass-admin"))) {
+		if (usuario.equals(usuarioAdmin) && password.equals(passwordAdmin)) {
 			sesionActual = new Sesion(usuario, "Administrador", Perfil.ADMIN);
 			return true;
 		}
 
 		// Si no es el Admin, buscamos sus credenciales en la BD
-		Sesion sesion = credencialesDAO.buscar(usuario, password);
-		if (sesion == null) {
+		Credenciales credenciales = credencialesRepository.findByUsuarioAndPassword(usuario, password);
+		if (credenciales == null) {
 			return false;
 		}
-		sesionActual = sesion;
+		// Las credenciales traen su empleado, del que sacamos el nombre completo
+		Empleado empleado = credenciales.getEmpleado();
+		sesionActual = new Sesion(usuario, empleado.getNombre() + " " + empleado.getApellidos(),
+				credenciales.getPerfil());
 		return true;
 	}
 
@@ -66,19 +74,5 @@ public class SesionServicio {
 
 	public Sesion getSesionActual() {
 		return sesionActual;
-	}
-
-	private void cargarPropiedades() {
-		// application.properties está en src/main/resources
-		// Lo podemos leer directamente del classpath
-		try (InputStream is = getClass().getClassLoader().getResourceAsStream("application.properties")) {
-			if (is == null) {
-				System.out.println("Error: no se encontró application.properties.");
-				return;
-			}
-			propiedades.load(new InputStreamReader(is, StandardCharsets.UTF_8));
-		} catch (IOException e) {
-			System.out.println("Error al cargar application.properties: " + e.getMessage());
-		}
 	}
 }

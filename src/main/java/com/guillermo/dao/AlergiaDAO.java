@@ -17,8 +17,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.springframework.stereotype.Repository;
+
 import com.guillermo.entidades.Alergia;
 
+// @Repository: Spring crea un único objeto de esta clase y lo inyecta en los servicios
+// No usa la BD sino ficheros, pero sigue siendo la capa de acceso a datos
+@Repository
 public class AlergiaDAO {
 	// Las alergias (con su medicamento dentro) se serializan en ficheros .dat, nunca en la BD
 	// Cada alergia va en su propio fichero: alergias/Alergia_<id>.dat

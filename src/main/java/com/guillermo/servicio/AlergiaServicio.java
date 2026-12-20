@@ -2,7 +2,7 @@
 * Clase AlergiaServicio.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.servicio;
@@ -10,14 +10,19 @@ package com.guillermo.servicio;
 import java.io.IOException;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 import com.guillermo.dao.AlergiaDAO;
 import com.guillermo.entidades.Alergia;
 import com.guillermo.entidades.Medicamento;
 
+@Service
 public class AlergiaServicio {
 	// Aquí gestionamos Alergias y Medicamentos
 	// Lo hacemos aparte, ya que deben ser tratados con .dat
-	private final AlergiaDAO alergiaDAO = new AlergiaDAO();
+	@Autowired
+	private AlergiaDAO alergiaDAO;
 
 	public List<Alergia> listarAlergias() throws IOException {
 		return alergiaDAO.listar();
