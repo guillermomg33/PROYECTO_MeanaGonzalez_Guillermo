@@ -22,6 +22,50 @@ public enum FxmlView {
 		public String getFxmlFile() {
 			return "/fxml/Login.fxml";
 		}
+	},
+	SECRETARIADO {
+		@Override
+		public String getTitle() {
+			return getStringFromResourceBundle("secretariado.title");
+		}
+
+		@Override
+		public String getFxmlFile() {
+			return "/fxml/Secretariado.fxml";
+		}
+	},
+	ENFERMERIA {
+		@Override
+		public String getTitle() {
+			return getStringFromResourceBundle("enfermeria.title");
+		}
+
+		@Override
+		public String getFxmlFile() {
+			return "/fxml/Enfermeria.fxml";
+		}
+	},
+	CIRUGIA {
+		@Override
+		public String getTitle() {
+			return getStringFromResourceBundle("cirugia.title");
+		}
+
+		@Override
+		public String getFxmlFile() {
+			return "/fxml/Cirugia.fxml";
+		}
+	},
+	ADMIN {
+		@Override
+		public String getTitle() {
+			return getStringFromResourceBundle("admin.title");
+		}
+
+		@Override
+		public String getFxmlFile() {
+			return "/fxml/Admin.fxml";
+		}
 	};
 
 	public abstract String getTitle();

@@ -15,8 +15,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Controller;
 
 import com.guillermo.config.StageManager;
-import com.guillermo.entidades.Sesion;
 import com.guillermo.servicio.SesionServicio;
+import com.guillermo.vista.FxmlView;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -25,7 +25,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.paint.Color;
 
 @Controller
 public class LoginController implements Initializable {
@@ -60,10 +59,7 @@ public class LoginController implements Initializable {
 	private void login(ActionEvent event) {
 		try {
 			if (sesionServicio.login(getUsuario(), getPassword())) {
-				// PROVISIONAL: en el siguiente paso aquí se abrirá la ventana de su rol
-				Sesion sesion = sesionServicio.getSesionActual();
-				lblMensaje.setTextFill(Color.GREEN);
-				lblMensaje.setText("Bienvenido/a, " + sesion.getNombre() + " (" + sesion.getPerfil() + ")");
+				abrirVentanaDelRol();
 			} else {
 				mostrarError("usuario o contraseña incorrectos.");
 				password.clear();
@@ -74,8 +70,18 @@ public class LoginController implements Initializable {
 		}
 	}
 
+	// Cada perfil tiene su propia ventana
+	private void abrirVentanaDelRol() {
+		switch (sesionServicio.getSesionActual().getPerfil()) {
+			case SECRETARIADO -> stageManager.switchScene(FxmlView.SECRETARIADO);
+			case ENFERMERIA -> stageManager.switchScene(FxmlView.ENFERMERIA);
+			case CIRUGIA -> stageManager.switchScene(FxmlView.CIRUGIA);
+			case ADMIN -> stageManager.switchScene(FxmlView.ADMIN);
+			case INVITADO -> mostrarError("no se ha podido iniciar la sesión.");
+		}
+	}
+
 	private void mostrarError(String mensaje) {
-		lblMensaje.setTextFill(Color.RED);
 		lblMensaje.setText("Error: " + mensaje);
 	}
 
