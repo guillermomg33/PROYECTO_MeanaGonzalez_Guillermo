@@ -2,7 +2,7 @@
 * Clase HistorialAlergiaDAO.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.dao;
@@ -34,7 +34,7 @@ public class HistorialAlergiaDAO {
 	 */
 	public void guardar(Historial historial) throws IOException {
 		Set<Long> idsAlergias = new LinkedHashSet<>();
-		for (Alergia alergia : historial.getListaAlergias()) {
+		for (Alergia alergia : historial.getAlergias()) {
 			idsAlergias.add(alergia.getId());
 		}
 		// Si la carpeta no existe, la creamos

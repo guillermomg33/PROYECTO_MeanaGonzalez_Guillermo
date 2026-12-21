@@ -2,7 +2,7 @@
 * Clase Paciente.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.entidades;
@@ -37,11 +37,11 @@ public class Paciente {
 
 	// Relación Paciente - Tratamiento (1 - n)
 	// El 'n' lo codificamos con una colección. Usamos Set para evitar duplicados
-	// La clave ajena id_paciente ya la guarda Tratamiento (idpaciente),
+	// La clave ajena id_paciente ya la guarda Tratamiento (idPaciente),
 	// así que desde aquí la lista es solo de lectura
 	@OneToMany
 	@JoinColumn(name = "id_paciente", insertable = false, updatable = false)
-	private Set<Tratamiento> listaTratamientos;
+	private Set<Tratamiento> tratamientos;
 
 	// Relación Paciente - Historial (1 - 1)
 	// Un paciente tiene un único historial
@@ -62,7 +62,7 @@ public class Paciente {
 		this.email = email;
 		this.direccion = direccion;
 		this.nifNie = nifNie;
-		this.listaTratamientos = new LinkedHashSet<>();
+		this.tratamientos = new LinkedHashSet<>();
 		this.historial = historial;
 	}
 
@@ -122,12 +122,12 @@ public class Paciente {
 		this.nifNie = nifNie;
 	}
 
-	public Set<Tratamiento> getListaTratamientos() {
-		return listaTratamientos;
+	public Set<Tratamiento> getTratamientos() {
+		return tratamientos;
 	}
 
-	public void setListaTratamientos(Set<Tratamiento> listaTratamientos) {
-		this.listaTratamientos = listaTratamientos;
+	public void setTratamientos(Set<Tratamiento> tratamientos) {
+		this.tratamientos = tratamientos;
 	}
 
 	public Historial getHistorial() {

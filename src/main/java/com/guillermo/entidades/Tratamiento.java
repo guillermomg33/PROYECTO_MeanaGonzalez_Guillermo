@@ -2,7 +2,7 @@
 * Clase Tratamiento.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.entidades;
@@ -30,7 +30,7 @@ public class Tratamiento {
 	private String nombre;
 	// El nombre de la columna no coincide con el del atributo, así que lo indicamos
 	@Column(name = "fecha_inicio")
-	private LocalDate fechaini;
+	private LocalDate fechaInicio;
 	private boolean consentimiento;
 
 	// Relación Paciente - Tratamiento (1 - n), composición
@@ -38,7 +38,7 @@ public class Tratamiento {
 	// Carga ligera: guardamos solo el id del paciente, que es lo mínimo para asociarlos
 	// (con carga pesada guardaríamos el objeto Paciente entero, pero aquí no nos hace falta)
 	@Column(name = "id_paciente")
-	private Long idpaciente;
+	private Long idPaciente;
 
 	// Relación Tratamiento - Cita (1 - n), composición
 	// Un tratamiento puede tener muchas citas
@@ -46,19 +46,19 @@ public class Tratamiento {
 	// nullable = false: cada cita se inserta ya con su tratamiento
 	@OneToMany
 	@JoinColumn(name = "id_tratamiento", nullable = false)
-	private Set<Cita> listaCitas;
+	private Set<Cita> citas;
 
 	// Constructor vacío: JPA lo necesita para crear el objeto al leerlo de la BD
 	protected Tratamiento() {
 	}
 
-	public Tratamiento(Long id, String nombre, LocalDate fechaini, boolean consentimiento, Long idpaciente) {
+	public Tratamiento(Long id, String nombre, LocalDate fechaInicio, boolean consentimiento, Long idPaciente) {
 		this.id = id;
 		this.nombre = nombre;
-		this.fechaini = fechaini;
+		this.fechaInicio = fechaInicio;
 		this.consentimiento = consentimiento;
-		this.idpaciente = idpaciente;
-		this.listaCitas = new LinkedHashSet<>();
+		this.idPaciente = idPaciente;
+		this.citas = new LinkedHashSet<>();
 	}
 
 	public Long getId() {
@@ -77,12 +77,12 @@ public class Tratamiento {
 		this.nombre = nombre;
 	}
 
-	public LocalDate getFechaini() {
-		return fechaini;
+	public LocalDate getFechaInicio() {
+		return fechaInicio;
 	}
 
-	public void setFechaini(LocalDate fechaini) {
-		this.fechaini = fechaini;
+	public void setFechaInicio(LocalDate fechaInicio) {
+		this.fechaInicio = fechaInicio;
 	}
 
 	public boolean isConsentimiento() {
@@ -93,19 +93,19 @@ public class Tratamiento {
 		this.consentimiento = consentimiento;
 	}
 
-	public Long getIdpaciente() {
-		return idpaciente;
+	public Long getIdPaciente() {
+		return idPaciente;
 	}
 
-	public void setIdpaciente(Long idpaciente) {
-		this.idpaciente = idpaciente;
+	public void setIdPaciente(Long idPaciente) {
+		this.idPaciente = idPaciente;
 	}
 
-	public Set<Cita> getListaCitas() {
-		return listaCitas;
+	public Set<Cita> getCitas() {
+		return citas;
 	}
 
-	public void setListaCitas(Set<Cita> listaCitas) {
-		this.listaCitas = listaCitas;
+	public void setCitas(Set<Cita> citas) {
+		this.citas = citas;
 	}
 }

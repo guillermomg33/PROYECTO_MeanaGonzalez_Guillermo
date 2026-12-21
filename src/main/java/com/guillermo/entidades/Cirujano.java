@@ -2,7 +2,7 @@
 * Clase Cirujano.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.entidades;
@@ -38,22 +38,22 @@ public class Cirujano extends Empleado {
 	@Convert(converter = EspecialidadConverter.class)
 	// Ordenadas por su id, como en la tabla especialidad
 	@OrderBy
-	private Set<Especialidad> especialidad;
+	private Set<Especialidad> especialidades;
 
 	// Constructor vacío: JPA lo necesita para crear el objeto al leerlo de la BD
 	protected Cirujano() {
 	}
 
-	public Cirujano(Long id, String nombre, String apellidos, String telefono, String email, String nifNie, String direccion, Set<Especialidad> especialidad) {
+	public Cirujano(Long id, String nombre, String apellidos, String telefono, String email, String nifNie, String direccion, Set<Especialidad> especialidades) {
 		super(id, nombre, apellidos, telefono, email, nifNie, direccion);
-		this.especialidad = especialidad;
+		this.especialidades = especialidades;
 	}
 
-	public Set<Especialidad> getEspecialidad() {
-		return especialidad;
+	public Set<Especialidad> getEspecialidades() {
+		return especialidades;
 	}
 
-	public void setEspecialidad(Set<Especialidad> especialidad) {
-		this.especialidad = especialidad;
+	public void setEspecialidades(Set<Especialidad> especialidades) {
+		this.especialidades = especialidades;
 	}
 }

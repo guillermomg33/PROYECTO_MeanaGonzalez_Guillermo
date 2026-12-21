@@ -2,7 +2,7 @@
 * Clase Categoria.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.enums;

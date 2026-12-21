@@ -2,7 +2,7 @@
 * Clase Validador.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.servicio;
@@ -11,7 +11,7 @@ public class Validador {
 	// Comprobaciones de formato que usan varios servicios
 	// Las juntamos aquí para no repetirlas en cada uno
 	// Si un dato no es válido lanzan IllegalArgumentException con el motivo
-	// Así la vista puede enseñar el mensaje y volver a pedir solo ese dato
+	// Así el controlador puede enseñar el motivo en la ventana sin cerrar el programa
 
 	public static boolean estaVacio(String texto) {
 		return texto == null || texto.isBlank();

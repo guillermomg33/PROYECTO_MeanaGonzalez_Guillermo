@@ -2,7 +2,7 @@
 * Clase Historial.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.entidades;
@@ -40,18 +40,18 @@ public class Historial {
 	// Qué alergias tiene cada historial también va en fichero (historiales/historial_<num>.dat)
 	// @Transient: este atributo no se guarda en la BD
 	@Transient
-	private Set<Alergia> listaAlergias;
+	private Set<Alergia> alergias;
 
 	// Constructor vacío: JPA lo necesita para crear el objeto al leerlo de la BD
 	// Las alergias no vienen de la BD, así que dejamos la lista creada (vacía)
 	protected Historial() {
-		this.listaAlergias = new LinkedHashSet<>();
+		this.alergias = new LinkedHashSet<>();
 	}
 
 	public Historial(Long numHistoria, String descripcion) {
 		this.numHistoria = numHistoria;
 		this.descripcion = descripcion;
-		this.listaAlergias = new LinkedHashSet<>();
+		this.alergias = new LinkedHashSet<>();
 	}
 
 	public Long getNumHistoria() {
@@ -78,11 +78,11 @@ public class Historial {
 		this.paciente = paciente;
 	}
 
-	public Set<Alergia> getListaAlergias() {
-		return listaAlergias;
+	public Set<Alergia> getAlergias() {
+		return alergias;
 	}
 
-	public void setListaAlergias(Set<Alergia> listaAlergias) {
-		this.listaAlergias = listaAlergias;
+	public void setAlergias(Set<Alergia> alergias) {
+		this.alergias = alergias;
 	}
 }

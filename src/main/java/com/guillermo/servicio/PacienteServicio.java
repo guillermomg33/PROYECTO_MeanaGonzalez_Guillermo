@@ -103,7 +103,7 @@ public class PacienteServicio {
 		}
 	}
 
-	// La vista ya comprueba cada dato al pedirlo, pero lo volvemos a comprobar todo aquí
+	// Aunque la ventana ya compruebe los datos, los volvemos a comprobar todo aquí antes de guardar
 	// El servicio no puede fiarse de quien le llame: es el último filtro antes de la BD
 	private void validar(Paciente paciente, long idExcluido) {
 		Validador.comprobarObligatorio(paciente.getNombre(), "el nombre");
@@ -131,7 +131,7 @@ public class PacienteServicio {
 			Alergia alergia = alergiaDAO.buscarPorId(idAlergia);
 			// Si el fichero de esa alergia ya no existe, simplemente no se muestra
 			if (alergia != null) {
-				historial.getListaAlergias().add(alergia);
+				historial.getAlergias().add(alergia);
 			}
 		}
 	}

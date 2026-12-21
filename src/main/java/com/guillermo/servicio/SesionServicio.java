@@ -54,8 +54,11 @@ public class SesionServicio {
 		}
 
 		// Si no es el Admin, buscamos sus credenciales en la BD
+		// La BD compara textos sin distinguir mayúsculas ("LAURA" = "laura"),
+		// así que volvemos a comparar con equals, que sí las distingue
 		Credenciales credenciales = credencialesRepository.findByUsuarioAndPassword(usuario, password);
-		if (credenciales == null) {
+		if (credenciales == null || !credenciales.getUsuario().equals(usuario)
+				|| !credenciales.getPassword().equals(password)) {
 			return false;
 		}
 		// Las credenciales traen su empleado, del que sacamos el nombre completo

@@ -39,7 +39,7 @@ public class EmpleadoServicio {
 	 */
 	@Transactional
 	public void registrarEmpleado(Empleado empleado, String usuario, String password) {
-		// La vista ya comprueba cada dato al pedirlo, pero lo volvemos a comprobar todo aquí
+		// Aunque la ventana ya compruebe los datos, los volvemos a comprobar todo aquí antes de guardar
 		// El servicio no puede fiarse de quien le llame: es el último filtro antes de la BD
 		Validador.comprobarObligatorio(empleado.getNombre(), "el nombre");
 		Validador.comprobarObligatorio(empleado.getApellidos(), "los apellidos");
@@ -52,7 +52,7 @@ public class EmpleadoServicio {
 		if (empleado instanceof Secretariado secretariado && secretariado.getAniosExperiencia() < 0) {
 			throw new IllegalArgumentException("los años de experiencia no pueden ser negativos.");
 		}
-		if (empleado instanceof Cirujano cirujano && cirujano.getEspecialidad().isEmpty()) {
+		if (empleado instanceof Cirujano cirujano && cirujano.getEspecialidades().isEmpty()) {
 			throw new IllegalArgumentException("un cirujano tiene que tener al menos una especialidad.");
 		}
 

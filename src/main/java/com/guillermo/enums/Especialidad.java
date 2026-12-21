@@ -2,7 +2,7 @@
 * Clase Especialidad.java
 *
 * @author GUILLERMO MEANA GONZÁLEZ
-* @version 1.0
+* @version 2.0
 */
 
 package com.guillermo.enums;
@@ -38,7 +38,7 @@ public enum Especialidad {
 
 	/**
 	 * Devuelve la especialidad con ese id, o null si no existe ninguna
-	 * Nos sirve al leer de la BD y al elegir una opción en un menú
+	 * Nos sirve al leer de la BD (lo usa EspecialidadConverter)
 	 */
 	public static Especialidad desdeId(int id) {
 		for (Especialidad esp : values()) {
